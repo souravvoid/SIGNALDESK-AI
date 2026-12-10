@@ -46,6 +46,21 @@ demo, and a risk-capped paper portfolio. The demo route is public — no login.
   exposes evidence, rejected items, gaps, freshness, and a visible
   disclaimer. A `MOCK` badge appears whenever models are simulated.
 
+## Screenshots
+
+Mock-mode captures from the local demo (2026-12-10):
+
+![SignalDesk dashboard](docs/screenshots/dashboard.png)
+
+<details>
+<summary>Full report and manipulation-guard screenshots</summary>
+
+![Evidence-backed report](docs/screenshots/report.png)
+
+![Poisoned document held by the guard](docs/screenshots/shock-guard.png)
+
+</details>
+
 ## Stack
 
 | Layer | Choice |

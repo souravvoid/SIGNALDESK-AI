@@ -9,7 +9,7 @@ the named evidence.
 
 | Suite | Command | Result |
 |---|---|---|
-| SignalDesk backend (unit + agents + API + security) | `cd backend && uv run pytest tests/signaldesk/ -q` | **49 passed**, 0 failed (offline: temp SQLite, mock/test-double models) |
+| SignalDesk backend (unit + agents + API + security) | `cd backend && uv run pytest tests/signaldesk/ -q` | **76 passed**, 0 failed (offline: temp SQLite, mock/test-double models) |
 | Lint (new backend code) | `uv run ruff check app/signaldesk app/api/routes/signaldesk.py app/models.py app/core/{config,db}.py tests/signaldesk` | **All checks passed** |
 | Frontend build | `cd frontend && bun run build` | **Passed** (tsc + Vite; `signaldesk` chunk emitted) |
 | Playwright UI smoke | dedicated minimal config `frontend/playwright.signaldesk.config.ts` (template auth-setup project bypassed), live servers | **1 passed** — picker → verdict → poisoned-shock flag → genuine shock → portfolio rejection by name |
