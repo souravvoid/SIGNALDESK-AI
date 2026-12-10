@@ -32,6 +32,13 @@ def test_auto_nvidia_key(monkeypatch):
     assert agents.active_provider() == "nvidia"
 
 
+def test_explicit_openrouter_with_key(monkeypatch):
+    monkeypatch.setattr(settings, "SIGNALDESK_PROVIDER", "openrouter")
+    monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "dummy-or-key")
+    assert agents.active_provider() == "openrouter"
+    assert agents.active_model_id() == settings.SIGNALDESK_MODEL
+
+
 def test_explicit_provider_without_its_key_falls_back_mock(monkeypatch):
     monkeypatch.setattr(settings, "SIGNALDESK_PROVIDER", "nvidia")
     monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "dummy-or-key")
