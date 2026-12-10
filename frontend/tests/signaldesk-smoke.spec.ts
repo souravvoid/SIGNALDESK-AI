@@ -5,7 +5,8 @@ import { expect, test } from "@playwright/test"
 // portfolio risk rule rejects by name.
 test.describe("SignalDesk AI", () => {
   test("evidence report, shock resistance, portfolio guardrail", async ({ page }) => {
-    await page.goto("/signaldesk")
+    await page.goto("/")
+    await expect(page).toHaveURL(/\/signaldesk$/)
     await expect(page.getByRole("heading", { name: "SignalDesk AI" })).toBeVisible()
     await expect(page.getByRole("button", { name: /RELIANCE/ }).first()).toBeVisible()
 

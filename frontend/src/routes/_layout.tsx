@@ -11,10 +11,12 @@ import { isLoggedIn } from "@/hooks/useAuth"
 
 export const Route = createFileRoute("/_layout")({
   component: Layout,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     if (!isLoggedIn()) {
+      // The product is a public demo: the root URL goes straight to the
+      // research desk, while the dormant template pages still use /login.
       throw redirect({
-        to: "/login",
+        to: location.pathname === "/" ? "/signaldesk" : "/login",
       })
     }
   },
