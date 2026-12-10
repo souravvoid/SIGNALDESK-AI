@@ -155,8 +155,8 @@ run.sh                     one-command launcher (mock / OpenRouter / NVIDIA)
 - **CORS is localhost-only**; public deployment needs an origin review.
 - Template auth/items/email routes are dormant and not hardened for public
   deployment.
-- The Deploy workflow expects FastAPI Cloud secrets that are not configured;
-  it fails for that reason, not because of application code.
+- Deployment is not configured: the FastAPI Cloud workflow is manual-only
+  (`workflow_dispatch`) until the necessary secrets/vars and database exist.
 - No streaming: a report POST is synchronous (mock instant; live bounded by
   provider latency and timeouts).
 
