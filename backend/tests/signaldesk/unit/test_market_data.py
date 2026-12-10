@@ -104,6 +104,29 @@ def test_fetch_sync_parses_history_financials_news(monkeypatch):
     assert data["news"][1]["observed_at"] is None
 
 
+def test_fetch_sync_parses_new_nested_news_schema(monkeypatch):
+    news = [
+        {
+            "id": "x",
+            "content": {
+                "title": "Jio venture announced",
+                "pubDate": "2026-12-04T12:16:43Z",
+                "provider": {"displayName": "Investment Monitor"},
+                "canonicalUrl": {"url": "https://example.invalid/story"},
+            },
+        }
+    ]
+    _install_yf(monkeypatch, _GoodTicker(pd.DataFrame(), pd.DataFrame(), news))
+
+    data = market_data.fetch_market_data_sync("RELIANCE")
+
+    item = data["news"][0]
+    assert item["title"] == "Jio venture announced"
+    assert item["source"] == "Investment Monitor"
+    assert item["url"] == "https://example.invalid/story"
+    assert item["observed_at"] == datetime(2026, 12, 4, 12, 16, 43, tzinfo=UTC)
+
+
 def test_fetch_sync_adds_utc_to_naive_timestamps(monkeypatch):
     index = pd.DatetimeIndex([datetime(2026, 12, 9)])
     hist = pd.DataFrame({"Close": [50.0]}, index=index)

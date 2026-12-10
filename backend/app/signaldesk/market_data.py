@@ -65,22 +65,7 @@ def fetch_market_data_sync(symbol: str) -> dict[str, Any]:
     try:
         raw_news = ticker.news or []  # type: ignore[has-type]
         for item in raw_news[:5]:
-            ts = item.get("providerPublishTime")
-            observed = (
-                datetime.fromtimestamp(int(ts), tz=UTC)
-                if isinstance(ts, (int, float))
-                else None
-            )
-            news.append(
-                {
-                    "title": str(item.get("title", "untitled"))[:300],
-                    "source": str(
-                        item.get("publisher") or item.get("provider") or "news"
-                    )[:128],
-                    "url": str(item.get("link") or "")[:1024] or None,
-                    "observed_at": observed,
-                }
-            )
+            news.append(_news_item(item))
     except Exception:
         gaps.append("news fetch failed")
 
@@ -89,6 +74,41 @@ def fetch_market_data_sync(symbol: str) -> dict[str, Any]:
         "financials": financials,
         "news": news,
         "gaps": gaps,
+    }
+
+
+def _news_item(item: dict[str, Any]) -> dict[str, Any]:
+    """Normalize yfinance news across the old flat and new nested schemas."""
+    content = item.get("content")
+    content = content if isinstance(content, dict) else {}
+    provider = content.get("provider")
+    provider_name = provider.get("displayName") if isinstance(provider, dict) else None
+    canonical = content.get("canonicalUrl")
+    canonical_url = canonical.get("url") if isinstance(canonical, dict) else None
+
+    observed: datetime | None = None
+    pub_date = content.get("pubDate") or content.get("displayTime")
+    if isinstance(pub_date, str):
+        try:
+            observed = datetime.fromisoformat(pub_date.replace("Z", "+00:00"))
+        except ValueError:
+            observed = None
+    if observed is None:
+        ts = item.get("providerPublishTime")
+        if isinstance(ts, (int, float)):
+            observed = datetime.fromtimestamp(int(ts), tz=UTC)
+
+    legacy_provider = item.get("provider")
+    return {
+        "title": str(content.get("title") or item.get("title") or "untitled")[:300],
+        "source": str(
+            provider_name
+            or item.get("publisher")
+            or (legacy_provider if isinstance(legacy_provider, str) else None)
+            or "news"
+        )[:128],
+        "url": str(canonical_url or item.get("link") or "")[:1024] or None,
+        "observed_at": observed,
     }
 
 
