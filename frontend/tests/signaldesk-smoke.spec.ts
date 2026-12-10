@@ -6,6 +6,10 @@ import { expect, test } from "@playwright/test"
 test.describe("SignalDesk AI", () => {
   test("evidence report, shock resistance, portfolio guardrail", async ({ page }) => {
     await page.goto("/")
+    // The full template suite reuses a logged-in storage state; the public
+    // root redirect only applies to anonymous visitors.
+    await page.evaluate(() => localStorage.removeItem("access_token"))
+    await page.goto("/")
     await expect(page).toHaveURL(/\/signaldesk$/)
     await expect(page.getByRole("heading", { name: "SignalDesk AI" })).toBeVisible()
     await expect(page.getByRole("button", { name: /RELIANCE/ }).first()).toBeVisible()
