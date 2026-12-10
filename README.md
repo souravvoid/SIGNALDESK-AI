@@ -129,7 +129,7 @@ The SignalDesk suite is offline: temp SQLite, no network, no API key.
 
 ```bash
 cd backend
-uv run pytest tests/signaldesk/ -q      # 75 passed
+uv run pytest tests/signaldesk/ -q      # 76 passed
 uv run ruff check tests/signaldesk/
 ```
 
