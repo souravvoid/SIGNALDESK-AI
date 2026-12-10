@@ -32,7 +32,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./signaldesk.db"
     # SignalDesk: hosted inference only, server-side key (never serialised).
     OPENROUTER_API_KEY: str | None = None
-    SIGNALDESK_MODEL: str = "openai/gpt-4o-mini"
+    # Default: free OpenRouter model with structured-output support
+    # (verified against OpenRouter's model catalogue 2026-12-10).
+    # Override per deployment via SIGNALDESK_MODEL env var.
+    SIGNALDESK_MODEL: str = "meta/muse-ember-1.1:free"
     SIGNALDESK_MOCK: bool = False
 
     @field_validator("DATABASE_URL", mode="before")
