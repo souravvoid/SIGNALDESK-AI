@@ -32,6 +32,10 @@ ENV UV_COMPILE_BYTECODE=1
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#caching
 ENV UV_LINK_MODE=copy
 
+# Network resilience: CI runners occasionally time out against PyPI
+ENV UV_HTTP_TIMEOUT=300
+ENV UV_HTTP_RETRIES=5
+
 WORKDIR /app/
 
 # Place executables in the environment at the front of the path
