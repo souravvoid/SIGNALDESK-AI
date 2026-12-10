@@ -6,6 +6,17 @@ the build must make true. Contracts:
 [`docs/API_CONTRACTS.md`](../../docs/API_CONTRACTS.md); design:
 [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
 
+## Fastest path: `./run.sh`
+
+From the repo root, `./run.sh` asks every launch which provider to use —
+**1)** OpenRouter free (default model `meta/muse-ember-1.1:free`),
+**2)** NVIDIA free (`meta/llama-3.3-70b-instruct` via build.nvidia.com),
+or **3)** no key (mock). The key is read hidden and passed only via the
+backend process environment — never written to disk. It then starts
+backend (8011) + frontend (5173) and stops both on Ctrl+C.
+Ports overridable: `BACKEND_PORT=8014 FRONTEND_PORT=5174 ./run.sh`.
+Manual setup below remains the reference.
+
 ## Prerequisites
 
 - Fedora machine, repo at `SIGNALDESK-AI/`, uv + Node/bun available.

@@ -30,8 +30,12 @@ class Settings(BaseSettings):
     # Local demo default is SQLite (no DB server); postgres URLs still work
     # via the psycopg-rewriting validator below (research D1).
     DATABASE_URL: str = "sqlite:///./signaldesk.db"
-    # SignalDesk: hosted inference only, server-side key (never serialised).
+    # SignalDesk: hosted inference only, server-side keys (never serialised).
     OPENROUTER_API_KEY: str | None = None
+    NVIDIA_API_KEY: str | None = None
+    # Provider selection: "auto" derives from whichever key is present;
+    # run.sh sets this explicitly. No usable key -> labelled mock mode.
+    SIGNALDESK_PROVIDER: str = "auto"
     # Default: free OpenRouter model with structured-output support
     # (verified against OpenRouter's model catalogue 2026-12-10).
     # Override per deployment via SIGNALDESK_MODEL env var.

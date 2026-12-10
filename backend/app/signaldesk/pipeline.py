@@ -203,7 +203,9 @@ async def create_report(
         symbol=bundle.symbol.upper(),
         status="draft",
         provenance="mock" if mock else "live",
-        model_id="mock" if mock else settings.SIGNALDESK_MODEL,
+        model_id="mock"
+        if mock
+        else (agents_mod.active_model_id() or settings.SIGNALDESK_MODEL),
         data_as_of=bundle.data_as_of,
         statistics=bundle.statistics,
         gaps=list(bundle.gaps),

@@ -16,7 +16,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
-from app.core.config import settings
 from app.core.db import engine as app_engine
 from app.models import PaperOrder, PaperPortfolio, Position, Report
 from app.signaldesk import evidence as evidence_mod
@@ -40,16 +39,20 @@ def get_signaldesk_session() -> Generator[Session]:
 
 
 def _mock_mode() -> bool:
-    return bool(settings.SIGNALDESK_MOCK or not settings.OPENROUTER_API_KEY)
+    from app.signaldesk import agents as _agents
+
+    return _agents.is_mock_mode()
 
 
 @router.get("/signaldesk/health")
 def health() -> dict:
+    from app.signaldesk import agents as _agents
+
     mock = _mock_mode()
     return {
         "status": "ok",
         "mock_mode": mock,
-        "model_id": None if mock else settings.SIGNALDESK_MODEL,
+        "model_id": None if mock else _agents.active_model_id(),
     }
 
 

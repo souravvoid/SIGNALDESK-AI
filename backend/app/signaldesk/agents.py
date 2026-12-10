@@ -43,17 +43,68 @@ def _get_limiter():
     return _limiter
 
 
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+
+
+def active_provider() -> str:
+    """Resolve "openrouter" | "nvidia" | "mock" from settings (run.sh sets
+    SIGNALDESK_PROVIDER explicitly; "auto" derives from present keys)."""
+    if settings.SIGNALDESK_MOCK:
+        return "mock"
+    wanted = (settings.SIGNALDESK_PROVIDER or "auto").lower()
+    if wanted == "nvidia":
+        return "nvidia" if settings.NVIDIA_API_KEY else "mock"
+    if wanted == "openrouter":
+        return "openrouter" if settings.OPENROUTER_API_KEY else "mock"
+    # auto
+    if settings.NVIDIA_API_KEY:
+        return "nvidia"
+    if settings.OPENROUTER_API_KEY:
+        return "openrouter"
+    return "mock"
+
+
 def is_mock_mode() -> bool:
-    return bool(settings.SIGNALDESK_MOCK or not settings.OPENROUTER_API_KEY)
+    return active_provider() == "mock"
+
+
+def active_model_id() -> str | None:
+    if is_mock_mode():
+        return None
+    return settings.SIGNALDESK_MODEL
+
+
+def build_model(
+    provider: str | None = None,
+    *,
+    api_key: str | None = None,
+    model_slug: str | None = None,
+):
+    """Construct the rate-limited chat model for a provider (no network)."""
+    from pydantic_ai import ConcurrencyLimitedModel
+
+    resolved = provider or active_provider()
+    slug = model_slug or settings.SIGNALDESK_MODEL
+    if resolved == "nvidia":
+        from pydantic_ai.models.openai import OpenAIChatModel
+        from pydantic_ai.providers.openai import OpenAIProvider
+
+        model = OpenAIChatModel(
+            slug,  # type: ignore[arg-type]
+            provider=OpenAIProvider(
+                base_url=NVIDIA_BASE_URL,
+                api_key=api_key or settings.NVIDIA_API_KEY or "",
+            ),
+        )
+    else:
+        from pydantic_ai.models.openrouter import OpenRouterModel
+
+        model = OpenRouterModel(slug)
+    return ConcurrencyLimitedModel(model, limiter=_get_limiter())
 
 
 def _model():
-    from pydantic_ai import ConcurrencyLimitedModel
-    from pydantic_ai.models.openrouter import OpenRouterModel
-
-    return ConcurrencyLimitedModel(
-        OpenRouterModel(settings.SIGNALDESK_MODEL), limiter=_get_limiter()
-    )
+    return build_model()
 
 
 _RULES = (
