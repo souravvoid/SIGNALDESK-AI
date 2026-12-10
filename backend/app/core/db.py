@@ -4,7 +4,14 @@ from app import crud
 from app.core.config import settings
 from app.models import User, UserCreate
 
-engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
+_connect_args = (
+    {"check_same_thread": False}
+    if str(settings.DATABASE_URL).startswith("sqlite")
+    else {}
+)
+engine = create_engine(
+    str(settings.DATABASE_URL), pool_pre_ping=True, connect_args=_connect_args
+)
 
 
 # make sure all SQLModel models are imported (app.models) before initializing DB

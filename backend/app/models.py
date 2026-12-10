@@ -1,7 +1,10 @@
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Any
 
 from pydantic import EmailStr
+from sqlalchemy import JSON, Column
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -124,3 +127,89 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# --- SignalDesk AI tables (specs/001-signaldesk-mvp/data-model.md) ---
+# Dialect-portable types only (SQLite local, Postgres possible later).
+
+
+class Report(SQLModel, table=True):
+    __tablename__ = "signaldesk_report"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    symbol: str = Field(index=True, max_length=32)
+    status: str = Field(default="draft", max_length=32)
+    provenance: str = Field(default="live", max_length=16)
+    model_id: str | None = Field(default=None, max_length=128)
+    data_as_of: datetime | None = Field(default=None)
+    statistics: dict[str, Any] = Field(
+        default_factory=dict, sa_column=Column(JSON)
+    )
+    bull: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    bear: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    risk: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    verdict: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    baseline_verdict: dict[str, Any] | None = Field(
+        default=None, sa_column=Column(JSON)
+    )
+    gaps: list[Any] = Field(default_factory=list, sa_column=Column(JSON))
+    held_by_guard: bool = Field(default=False)
+    created_at: datetime | None = Field(default_factory=get_datetime_utc)
+    updated_at: datetime | None = Field(default_factory=get_datetime_utc)
+    evidence: list[EvidenceItem] = Relationship(
+        back_populates="report", cascade_delete=True
+    )
+
+
+class EvidenceItem(SQLModel, table=True):
+    __tablename__ = "signaldesk_evidence"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    report_id: uuid.UUID = Field(
+        foreign_key="signaldesk_report.id", ondelete="CASCADE", index=True
+    )
+    evidence_id: str = Field(max_length=16)
+    kind: str = Field(max_length=32)
+    source: str = Field(max_length=128)
+    source_url: str | None = Field(default=None, max_length=1024)
+    trust: str = Field(max_length=32)
+    title: str = Field(max_length=512)
+    content: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSON))
+    observed_at: datetime | None = Field(default=None)
+    rejected: bool = Field(default=False)
+    reason: str | None = Field(default=None, max_length=512)
+    created_at: datetime | None = Field(default_factory=get_datetime_utc)
+    report: Report | None = Relationship(back_populates="evidence")
+
+
+class PaperPortfolio(SQLModel, table=True):
+    __tablename__ = "signaldesk_portfolio"
+
+    id: int = Field(default=1, primary_key=True)
+    cash_inr: Decimal = Field(default=Decimal("1000000.00"))
+    created_at: datetime | None = Field(default_factory=get_datetime_utc)
+
+
+class Position(SQLModel, table=True):
+    __tablename__ = "signaldesk_position"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    portfolio_id: int = Field(foreign_key="signaldesk_portfolio.id", index=True)
+    symbol: str = Field(index=True, max_length=32)
+    quantity: int = Field(default=0)
+    avg_cost_inr: Decimal = Field(default=Decimal("0"))
+    updated_at: datetime | None = Field(default_factory=get_datetime_utc)
+
+
+class PaperOrder(SQLModel, table=True):
+    __tablename__ = "signaldesk_paper_order"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    portfolio_id: int = Field(foreign_key="signaldesk_portfolio.id", index=True)
+    symbol: str = Field(max_length=32)
+    side: str = Field(max_length=8)
+    quantity: int = Field(default=0)
+    price_inr: Decimal = Field(default=Decimal("0"))
+    status: str = Field(default="filled", max_length=16)
+    reject_rule: str | None = Field(default=None, max_length=32)
+    created_at: datetime | None = Field(default_factory=get_datetime_utc)
